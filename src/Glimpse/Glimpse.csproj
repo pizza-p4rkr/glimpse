@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Only for System.Windows.Automation (UI Automation finds the link under the cursor). -->
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Glimpse</RootNamespace>
+    <AssemblyName>Glimpse</AssemblyName>
+    <NoWarn>$(NoWarn);WFAC010;CA1416;WFO0003</NoWarn>
+
+    <!-- What Windows shows in the file's Properties → Details. -->
+    <Version>1.0.0</Version>
+    <Product>Glimpse</Product>
+    <AssemblyTitle>Glimpse</AssemblyTitle>
+    <Description>Rest the mouse on any link for a glimpse of the page.</Description>
+    <Company>p4rkr</Company>
+    <Authors>p4rkr</Authors>
+    <Copyright>Copyright (c) 2026 p4rkr. MIT License.</Copyright>
+    <ApplicationIcon Condition="Exists('Glimpse.ico')">Glimpse.ico</ApplicationIcon>
+
+    <!-- Reproducible, no local paths baked into the exe. -->
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=Glimpse</PathMap>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Glimpse's own heap stays under 1 MB; a cap keeps .NET from holding on to freed memory it might reuse. -->
+    <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimit" Value="67108864" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The preview is Edge's WebView2 (the runtime ships with Windows 11 and comes with Edge on Windows 10). -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
+  </ItemGroup>
+
+  <!-- `dotnet publish -c Release`: one Glimpse.exe with .NET inside, nothing else to install. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <!-- Uncompressed on purpose: Windows maps it straight from disk instead of unpacking it into RAM.
+         The release ships it zipped, so the download stays small. -->
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <!-- WebView2Loader.dll travels inside the exe too. -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>
